@@ -11,6 +11,8 @@
 
 - This paper has been accepted to **WACV 2027**!
 
+## Summary
+
 eSharp adapts pretrained diffusion models for event-only monocular metric depth
 estimation. It uses LiDAR-aligned dense pseudo-labels from a co-registered frame
 camera for cross-modal distillation. This release contains the event-depth
