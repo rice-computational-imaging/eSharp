@@ -1,4 +1,15 @@
-# eSharp: Diffusion-based Sharp Monocular Metric Event-to-Depth Estimation
+<div align="center">
+
+# [WACV 2027] eSharp: Diffusion-based Sharp Monocular Metric Event-to-Depth Estimation
+
+[![Preprint](https://img.shields.io/badge/Preprint-arxiv.2611.08731-B31B1B.svg)](https://arxiv.org/abs/2611.08731)
+[![HuggingFace](https://img.shields.io/badge/HuggingFace-Model-orange?logo=huggingface)](https://huggingface.co/Rogerdai2026/esharp-checkpoints/tree/main)
+
+</div>
+
+## News
+
+- This paper has been accepted to **WACV 2027**!
 
 eSharp adapts pretrained diffusion models for event-only monocular metric depth
 estimation. It uses LiDAR-aligned dense pseudo-labels from a co-registered frame
@@ -7,10 +18,6 @@ training implementations used by eSharp:
 `Marigold-ESharp` and `Lotus-ESharp-Fast`. They include DSEC and MVSEC data
 configurations for pseudo-depth training and GT evaluation. Model weights, prepared datasets,
 checkpoints, and experiment logs are intentionally not included.
-
-Paper link: to be added when available.
-
-[Model checkpoints](https://huggingface.co/Rogerdai2026/esharp-checkpoints)
 
 ## Pipeline
 
@@ -164,7 +171,6 @@ run. For Marigold, use `--init_from_ckpt` to start a new calibration run from a
 saved Stage-I model. `--resume`/`--resume_run` are only for continuing the exact
 same run with its existing optimizer state.
 
-## Attribution
+## Acknowledgments
 
-This release builds on Marigold and Lotus. Their licenses and upstream attribution
-files are retained in each backend directory.
+This work is supported by the National Institutes of Health (NIH) under award number R01DE032051 (DeepDOF). We thank Kushal Vyas for his helpful discussions and suggestions throughout this work.
