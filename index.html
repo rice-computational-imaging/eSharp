@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="eSharp estimates dense metric depth from a monocular event camera using pretrained diffusion models.">
+  <title>eSharp · Monocular Metric Event-to-Depth</title>
+  <link rel="stylesheet" href="website/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#overview">Skip to content</a>
+  <header class="hero">
+    <h1><span class="project-name">eSharp <span class="musical-note">(E♯)</span></span>Diffusion-based Sharp Monocular<br class="desktop-break"> Metric Event-to-Depth Estimation</h1>
+    <p class="authors">Qiushi Dai<sup>1,*</sup> <span>Aniket Dashpute<sup>1,*</sup></span> <span>Yuhao Liu<sup>1</sup></span> <span>Rishubh Parihar<sup>2</sup></span> <span>Guha Balakrishnan<sup>1</sup></span> <span>Ashok Veeraraghavan<sup>1</sup></span></p>
+    <p class="affiliations"><sup>1</sup> Rice University <span><sup>2</sup> Indian Institute of Science</span></p>
+    <p class="contribution">* Equal contribution</p>
+    <p class="venue">IEEE/CVF Winter Conference on Applications of Computer Vision (WACV) 2027</p>
+    <nav class="resources" aria-label="Project resources">
+      <a href="https://arxiv.org/abs/2611.08731">Paper <span aria-hidden="true">↗</span></a>
+      <a href="https://github.com/rice-computational-imaging/eSharp">Code <span aria-hidden="true">↗</span></a>
+      <a href="https://huggingface.co/Rogerdai2026/esharp-checkpoints/tree/main">Models <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+  <main>
+    <section id="overview" class="overview" aria-label="Overview">
+      <p>Dense metric depth from a single event camera. eSharp adapts pretrained diffusion models using dense, LiDAR-aligned depth supervision from a frame camera. At inference, it needs only events.</p>
+      <figure>
+        <a href="website/assets/dsec.png" aria-label="Open DSEC comparison at full resolution"><img src="website/assets/dsec.png" width="2200" height="944" alt="DSEC comparison of event inputs, ground-truth depth, and predictions from DepthAnyEvent and eSharp." fetchpriority="high"></a>
+        <figcaption><strong>Metric depth predictions on DSEC.</strong> Compared with DepthAnyEvent, eSharp preserves details in cars, small road obstacles, and buildings. Ω denotes results shown only at valid LiDAR pixels. All predictions use the same fixed depth mapping.</figcaption>
+      </figure>
+    </section>
+    <section aria-labelledby="method-title">
+      <h2 id="method-title">Method</h2>
+      <p>Events are accumulated into three temporal bins and encoded by a pretrained VAE. Training first adapts the diffusion model to events, then learns metric scale and shift with a calibration head.</p>
+      <figure>
+        <a href="website/assets/pipeline.png" aria-label="Open method diagram at full resolution"><img src="website/assets/pipeline.png" width="2200" height="935" alt="eSharp pipeline showing event encoding, dense pseudo-depth supervision, event-conditioned diffusion, and metric depth calibration." loading="lazy"></a>
+        <figcaption><strong>Overview of eSharp.</strong> The event stream is temporally binned and encoded into an event latent. A frame-to-depth teacher provides dense pseudo-depth supervision calibrated to LiDAR. The event latent and noisy depth latent are concatenated. Stage I adapts the denoising U-Net to events; Stage II jointly fine-tunes the U-Net and a calibration head for metric depth prediction.</figcaption>
+      </figure>
+      <div class="variants">
+        <p><strong>eSharp</strong><span>Marigold backbone · 10 diffusion steps</span></p>
+        <p><strong>eSharp-fast</strong><span>Lotus backbone · 1 diffusion step</span></p>
+      </div>
+    </section>
+    <section aria-labelledby="results-title">
+      <h2 id="results-title">Results</h2>
+      <h3>MVSEC</h3>
+      <figure>
+        <a href="website/assets/mvsec.png" aria-label="Open MVSEC comparison at full resolution"><img src="website/assets/mvsec.png" width="2200" height="1235" alt="MVSEC comparison showing event inputs, sparse LiDAR ground truth, and depth predictions for driving scenes." loading="lazy"></a>
+        <figcaption><strong>Metric depth predictions on MVSEC.</strong> Despite lower-resolution imagery and sparser events, eSharp recovers scene structure, including the vehicle hood at the bottom. Ω denotes results shown only at valid LiDAR pixels. All predictions use the same fixed depth mapping.</figcaption>
+      </figure>
+      <h3>Zero-shot generalization</h3>
+      <figure class="compact-figure">
+        <a href="website/assets/zero-shot.png" aria-label="Open zero-shot results at full resolution"><img src="website/assets/zero-shot.png" width="2200" height="1434" alt="Event inputs and corresponding eSharp depth predictions on scenes outside the training distribution." loading="lazy"></a>
+        <figcaption><strong>Zero-shot depth estimation.</strong> Models trained solely on DSEC driving scenes are evaluated on TUM-VIE egocentric scenes without additional training. Grayscale images on the right are visual references from a different camera pose and field of view.</figcaption>
+      </figure>
+      <h3>Quantitative comparison</h3>
+      <figure>
+        <div class="table-scroll" role="region" aria-label="Depth estimation results" tabindex="0">
+          <table>
+            <caption>DSEC and MVSEC benchmark results</caption>
+            <thead><tr><th scope="col">Dataset</th><th scope="col">Method</th><th scope="col">Abs Rel ↓</th><th scope="col">Sq Rel ↓</th><th scope="col">RMSE ↓</th><th scope="col">RMSE<sub>log</sub> ↓</th><th scope="col">SILog ↓</th><th scope="col">δ &lt; 1.25 ↑</th><th scope="col">δ &lt; 1.25² ↑</th><th scope="col">δ &lt; 1.25³ ↑</th></tr></thead>
+            <tbody>
+              <tr><td>DSEC</td><th scope="row">E2Depth</th><td>0.344</td><td>0.253</td><td>13.467</td><td>0.376</td><td>0.098</td><td>0.447</td><td>0.755</td><td>0.915</td></tr>
+              <tr><td>DSEC</td><th scope="row">E2Depth*</th><td>0.253</td><td>0.130</td><td>10.119</td><td>0.315</td><td>0.107</td><td>0.574</td><td>0.861</td><td>0.956</td></tr>
+              <tr><td>DSEC</td><th scope="row">EReFormer</th><td>0.387</td><td>0.401</td><td>13.954</td><td>0.395</td><td>0.124</td><td>0.486</td><td>0.776</td><td>0.892</td></tr>
+              <tr><td>DSEC</td><th scope="row">EReFormer*</th><td>0.286</td><td>0.208</td><td>11.369</td><td>0.325</td><td>0.109</td><td>0.569</td><td>0.839</td><td>0.944</td></tr>
+              <tr><td>DSEC</td><th scope="row">DepthAnyEvent</th><td>0.277</td><td>0.170</td><td>11.117</td><td>0.292</td><td>0.051</td><td>0.585</td><td>0.860</td><td>0.955</td></tr>
+              <tr><td>DSEC</td><th scope="row">DepthAnyEvent*</th><td>0.201</td><td>0.079</td><td>8.880</td><td>0.266</td><td>0.077</td><td>0.664</td><td>0.917</td><td>0.975</td></tr>
+              <tr><td>DSEC</td><th scope="row">DepthAnyEvent-R</th><td>0.252</td><td>0.128</td><td>9.824</td><td>0.268</td><td>0.045</td><td>0.592</td><td>0.900</td><td>0.971</td></tr>
+              <tr><td>DSEC</td><th scope="row">DepthAnyEvent-R*</th><td>0.191</td><td>0.070</td><td>8.618</td><td>0.244</td><td>0.064</td><td>0.691</td><td>0.930</td><td>0.981</td></tr>
+              <tr class="ours"><td>DSEC</td><th scope="row">eSharp</th><td>0.149</td><td>0.055</td><td>5.268</td><td>0.203</td><td>0.037</td><td>0.794</td><td>0.949</td><td>0.987</td></tr>
+              <tr class="ours"><td>DSEC</td><th scope="row">eSharp-fast</th><td>0.146</td><td>0.055</td><td>5.046</td><td>0.196</td><td>0.034</td><td>0.810</td><td>0.953</td><td>0.987</td></tr>
+              <tr><td>MVSEC</td><th scope="row">E2Depth*</th><td>0.420</td><td>0.806</td><td>7.268</td><td>0.455</td><td>0.213</td><td>0.432</td><td>0.717</td><td>0.868</td></tr>
+              <tr><td>MVSEC</td><th scope="row">EReFormer*</th><td>0.511</td><td>1.057</td><td>8.373</td><td>0.523</td><td>0.274</td><td>0.391</td><td>0.652</td><td>0.810</td></tr>
+              <tr><td>MVSEC</td><th scope="row">DepthAnyEvent*</th><td>0.373</td><td>0.715</td><td>6.627</td><td>0.449</td><td>0.222</td><td>0.471</td><td>0.747</td><td>0.884</td></tr>
+              <tr><td>MVSEC</td><th scope="row">DepthAnyEvent-R*</th><td>0.365</td><td>0.691</td><td>6.465</td><td>0.483</td><td>0.258</td><td>0.489</td><td>0.751</td><td>0.878</td></tr>
+              <tr class="ours"><td>MVSEC</td><th scope="row">eSharp</th><td>0.388</td><td>0.993</td><td>7.674</td><td>0.423</td><td>0.167</td><td>0.521</td><td>0.768</td><td>0.885</td></tr>
+              <tr class="ours"><td>MVSEC</td><th scope="row">eSharp-fast</th><td>0.396</td><td>0.900</td><td>7.688</td><td>0.435</td><td>0.178</td><td>0.459</td><td>0.752</td><td>0.880</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <figcaption><strong>Quantitative comparison on DSEC and MVSEC.</strong> Results marked * use per-image scale-and-shift alignment to ground-truth LiDAR depth; unmarked results use metric depth outputs directly. Lower error and higher threshold accuracy are better. Values are reported in the paper. <a href="https://arxiv.org/html/2611.08731v1#S5">Evaluation details and baseline references.</a></figcaption>
+      </figure>
+    </section>
+    <section aria-labelledby="citation-title">
+      <h2 id="citation-title">Citation</h2>
+      <pre><code>@inproceedings{dai2027esharp,
+  title={{eSharp}: Diffusion-based Sharp Monocular Metric
+         Event-to-Depth Estimation},
+  author={Dai, Qiushi and Dashpute, Aniket and Liu, Yuhao and
+          Parihar, Rishubh and Balakrishnan, Guha and
+          Veeraraghavan, Ashok},
+  booktitle={Proceedings of the IEEE/CVF Winter Conference
+             on Applications of Computer Vision (WACV)},
+  year={2027}
+}</code></pre>
+    </section>
+  </main>
+  <footer>
+    <p>Supported by the National Institutes of Health under award R01DE032051 (DeepDOF). We thank Kushal Vyas for helpful discussions and suggestions.</p>
+    <p>Figures from <a href="https://arxiv.org/html/2611.08731v1">the eSharp paper</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+  </footer>
+</body>
+</html>
